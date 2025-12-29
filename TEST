@@ -1,0 +1,42 @@
+
+app.get("/users", async (req, res) => {
+  const users = await User.find();
+  
+  let html = "<h1>Users</h1>";
+
+  users.forEach(user => {
+    html += `
+      <p>
+        ${user.name} - ${user.email}
+        <a href="/delete/${user._id}">Delete</a>
+        <a href="/edit/${user._id}">Edit</a>
+      </p>
+    `;
+  });
+
+  res.send(html);
+});
+app.get("/delete/:id", async (req, res) => {
+  await User.findByIdAndDelete(req.params.id);
+  res.redirect("/users");
+});
+app.get("/edit/:id", async (req, res) => {
+  const user = await User.findById(req.params.id);
+
+  res.send(`
+    <h1>Edit User</h1>
+    <form action="/update/${user._id}" method="POST">
+      <input type="text" name="name" value="${user.name}">
+      <input type="email" name="email" value="${user.email}">
+      <button type="submit">Update</button>
+    </form>
+  `);
+});
+app.post("/update/:id", async (req, res) => {
+  await User.findByIdAndUpdate(req.params.id, {
+    name: req.body.name,
+    email: req.body.email
+  });
+
+  res.redirect("/users");
+});
